@@ -1,0 +1,224 @@
+html
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GESTÃO DE PERMUTAS E ABONOS - 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans min-h-screen">
+
+    <div class="container mx-auto p-4">
+        <header class="mb-6 flex justify-between items-center bg-white p-6 rounded-lg shadow-sm border-l-8 border-blue-900">
+            <div>
+                <h1 class="text-2xl font-bold text-blue-900 uppercase tracking-tight">GESTÃO DE PERMUTAS E ABONOS</h1>
+                <p class="text-gray-500 text-sm italic">Sistema de Controle de Alteração de Serviço - 2026</p>
+            </div>
+            <button onclick="window.print()" class="no-print bg-blue-900 text-white px-4 py-2 rounded font-bold hover:bg-blue-800 transition">
+                Imprimir PDF
+            </button>
+        </header>
+
+        <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+            
+            <!-- FORMULÁRIO DE SOLICITAÇÃO -->
+            <div class="xl:col-span-2 bg-white p-6 rounded-lg shadow-md no-print border border-gray-200">
+                <h2 class="text-lg font-bold mb-4 text-blue-800 border-b pb-2">Nova Solicitação</h2>
+                
+                <form id="formSolicitacao" class="space-y-4">
+                    <!-- DADOS DO SOLICITANTE -->
+                    <div class="grid grid-cols-2 gap-3 p-3 bg-gray-50 rounded border">
+                        <p class="col-span-2 text-xs font-bold text-gray-500 uppercase tracking-widest">Dados do Solicitante</p>
+                        <div class="col-span-2">
+                            <label class="text-[10px] font-bold uppercase text-gray-600">Nome Completo</label>
+                            <input type="text" id="nomeSolit" required class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-gray-600">Matrícula</label>
+                            <input type="text" id="matSolit" required class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-gray-600">Graduação</label>
+                            <input type="text" id="gradSolit" placeholder="Ex: Cb PM" required class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- DADOS DO SOLICITADO -->
+                    <div class="grid grid-cols-2 gap-3 p-3 bg-blue-50 rounded border border-blue-100">
+                        <p class="col-span-2 text-xs font-bold text-blue-600 uppercase tracking-widest">Dados do Solicitado (Substituto)</p>
+                        <div class="col-span-2">
+                            <label class="text-[10px] font-bold uppercase text-gray-600">Nome Completo</label>
+                            <input type="text" id="nomeSoliDado" required class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-gray-600">Matrícula</label>
+                            <input type="text" id="matSoliDado" required class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-gray-600">Graduação</label>
+                            <input type="text" id="gradSoliDado" required class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- TERMO DE COMPROMISSO -->
+                    <div class="p-4 bg-yellow-50 border border-yellow-200 rounded text-sm text-gray-800 leading-relaxed">
+                        <div class="flex items-start gap-2">
+                            <input type="checkbox" id="aceitoTermo" required class="mt-1 h-5 w-5 cursor-pointer">
+                            <label for="aceitoTermo" class="cursor-pointer">
+                                Solicito 
+                                <select id="tipo" class="font-bold bg-transparent border-b border-black outline-none">
+                                    <option value="Abono">o ABONO</option>
+                                    <option value="Permuta">a PERMUTA</option>
+                                </select> 
+                                do serviço do dia 
+                                <input type="date" id="dataServico" required class="bg-transparent font-bold border-b border-black outline-none">
+                                e me comprometo a assumir o serviço no dia 
+                                <input type="date" id="dataAssumir" required class="bg-transparent font-bold border-b border-black outline-none">.
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-green-700 text-white font-black py-4 rounded shadow-lg hover:bg-green-800 transition uppercase tracking-widest">
+                        Salvar Solicitação
+                    </button>
+                </form>
+            </div>
+
+            <!-- TABELA DE REGISTROS -->
+            <div class="xl:col-span-3 bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-bold text-gray-700 uppercase tracking-tighter">Histórico de Movimentações</h2>
+                    <button onclick="limparHistorico()" class="no-print text-red-500 text-xs font-bold hover:underline">LIMPAR TUDO</button>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-[11px] border">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="border p-2 text-left">Solicitante (Mat.)</th>
+                                <th class="border p-2 text-left">Solicitado (Mat.)</th>
+                                <th class="border p-2 text-center">Tipo / Datas</th>
+                                <th class="border p-2 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoTabela"></tbody>
+                    </table>
+                </div>
+                <div id="msgVazia" class="text-center py-10 text-gray-400">Nenhum registro de permuta ou abono.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DECISÃO -->
+    <div id="modalStatus" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-lg max-w-sm w-full">
+            <h3 class="font-bold text-lg mb-4 border-b pb-2 uppercase text-center">Autorização de Comando</h3>
+            <div class="space-y-4">
+                <select id="novoStatus" class="w-full border p-3 rounded font-bold" onchange="toggleMotivo()">
+                    <option value="Pendente">Aguardando</option>
+                    <option value="Autorizado">AUTORIZADO</option>
+                    <option value="Negado">NEGADO</option>
+                </select>
+                <textarea id="motivoNegacao" class="hidden w-full border border-red-300 p-2 rounded text-sm bg-red-50" placeholder="Motivo da negação..."></textarea>
+                <input type="password" id="senhaAdmin" class="w-full border p-3 rounded text-center tracking-[0.5em]" placeholder="SENHA">
+                <div class="flex gap-2">
+                    <button onclick="fecharModal()" class="flex-1 bg-gray-200 py-2 rounded font-bold">Sair</button>
+                    <button onclick="validarESalvar()" class="flex-1 bg-blue-900 text-white py-2 rounded font-bold">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SENHA_MESTRA = "admin2026";
+        let solicitacoes = JSON.parse(localStorage.getItem('permutas_2026')) || [];
+        let indexEdit = null;
+
+        document.getElementById('formSolicitacao').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nova = {
+                id: Date.now(),
+                s_nome: document.getElementById('nomeSolit').value,
+                s_mat: document.getElementById('matSolit').value,
+                s_grad: document.getElementById('gradSolit').value,
+                d_nome: document.getElementById('nomeSoliDado').value,
+                d_mat: document.getElementById('matSoliDado').value,
+                d_grad: document.getElementById('gradSoliDado').value,
+                tipo: document.getElementById('tipo').value,
+                dataServ: document.getElementById('dataServico').value.split('-').reverse().join('/'),
+                dataAssu: document.getElementById('dataAssumir').value.split('-').reverse().join('/'),
+                status: 'Pendente',
+                motivo: ''
+            };
+            solicitacoes.push(nova);
+            atualizar();
+            e.target.reset();
+        });
+
+        function atualizar() {
+            localStorage.setItem('permutas_2026', JSON.stringify(solicitacoes));
+            renderizar();
+        }
+
+        function renderizar() {
+            const corpo = document.getElementById('corpoTabela');
+            corpo.innerHTML = '';
+            document.getElementById('msgVazia').style.display = solicitacoes.length === 0 ? 'block' : 'none';
+            
+            solicitacoes.forEach((it, idx) => {
+                const corStatus = it.status === 'Autorizado' ? 'bg-green-600 text-white' : it.status === 'Negado' ? 'bg-red-600 text-white' : 'bg-yellow-400';
+                corpo.innerHTML += `
+                    <tr class="hover:bg-gray-50 cursor-pointer border-b" onclick="abrirModal(${idx})">
+                        <td class="p-2 border"><b>${it.s_grad} ${it.s_nome}</b><br><span class="text-gray-500 font-mono">Mat: ${it.s_mat}</span></td>
+                        <td class="p-2 border"><b>${it.d_grad} ${it.d_nome}</b><br><span class="text-gray-500 font-mono">Mat: ${it.d_mat}</span></td>
+                        <td class="p-2 border text-center">
+                            <span class="font-bold text-blue-800">${it.tipo.toUpperCase()}</span><br>
+                            Serv: ${it.dataServ} | Assum: ${it.dataAssu}
+                        </td>
+                        <td class="p-2 border text-center">
+                            <span class="px-2 py-0.5 rounded font-black text-[9px] ${corStatus}">${it.status}</span>
+                            ${it.motivo ? `<div class="text-[8px] text-red-500 mt-1 font-bold">${it.motivo}</div>` : ''}
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function abrirModal(idx) {
+            indexEdit = idx;
+            document.getElementById('senhaAdmin').value = '';
+            document.getElementById('modalStatus').classList.remove('hidden');
+        }
+
+        function fecharModal() { document.getElementById('modalStatus').classList.add('hidden'); }
+
+        function toggleMotivo() {
+            document.getElementById('motivoNegacao').style.display = 
+                document.getElementById('novoStatus').value === 'Negado' ? 'block' : 'none';
+        }
+
+        function validarESalvar() {
+            if (document.getElementById('senhaAdmin').value !== SENHA_MESTRA) {
+                alert("SENHA INCORRETA");
+                return;
+            }
+            solicitacoes[indexEdit].status = document.getElementById('novoStatus').value;
+            solicitacoes[indexEdit].motivo = solicitacoes[indexEdit].status === 'Negado' ? document.getElementById('motivoNegacao').value : '';
+            atualizar();
+            fecharModal();
+        }
+
+        function limparHistorico() {
+            if (prompt("Senha para LIMPAR TUDO:") === SENHA_MESTRA) {
+                solicitacoes = [];
+                atualizar();
+            }
+        }
+
+        renderizar();
+    </script>
+</body>
+</html>
